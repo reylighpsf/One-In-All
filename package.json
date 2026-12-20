@@ -1,0 +1,16 @@
+{
+  "name": "one-in-all",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "node apps/api/src/server.ts",
+    "dev:worker": "node apps/worker/src/worker.ts",
+    "dev:web": "node apps/web/server.ts",
+    "test": "node --test packages/shared/tests/*.test.ts apps/api/tests/*.test.ts apps/worker/tests/*.test.ts"
+  }
+}

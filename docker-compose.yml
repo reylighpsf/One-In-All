@@ -1,0 +1,61 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "3001:3000"
+    restart: unless-stopped
+
+  api:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - temp_files:/app/tmp-storage
+    command: node apps/api/src/server.ts
+    environment:
+      API_PORT: 4000
+      REDIS_URL: redis://redis:6379
+      GOTENBERG_URL: http://gotenberg:3000
+      TEMP_STORAGE_DIR: /app/tmp-storage
+    ports:
+      - "4000:4000"
+    depends_on:
+      - redis
+      - gotenberg
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    volumes:
+      - temp_files:/app/tmp-storage
+    environment:
+      REDIS_URL: redis://redis:6379
+      GOTENBERG_URL: http://gotenberg:3000
+      TEMP_STORAGE_DIR: /app/tmp-storage
+    depends_on:
+      - redis
+      - gotenberg
+
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: node apps/web/server.ts
+    environment:
+      WEB_PORT: 3000
+      API_BASE_URL: http://api:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  temp_files:

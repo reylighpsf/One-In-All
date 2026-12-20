@@ -1,0 +1,10 @@
+{
+  "name": "@one-in-all/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/worker.ts",
+    "test": "node --test tests/*.test.ts"
+  }
+}
