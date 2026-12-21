@@ -178,6 +178,12 @@ button:disabled,
   color: var(--text-primary);
 }
 
+.header-nav a[aria-current="page"] {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-control);
+}
+
 .btn-ghost {
   display: inline-flex;
   align-items: center;
@@ -278,6 +284,7 @@ button:disabled,
   border-radius: 10px;
   background: var(--bg-surface);
   color: var(--text-primary);
+  text-decoration: none;
   text-align: left;
   font-family: inherit;
   transition: background-color 0.15s ease, border-color 0.15s ease;

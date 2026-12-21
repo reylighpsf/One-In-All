@@ -7,7 +7,7 @@
   "background_color": "#0B1120",
   "theme_color": "#60A5FA",
   "share_target": {
-    "action": "/?tool=ig-downloader",
+    "action": "/unduh-media/instagram",
     "method": "GET",
     "params": {
       "title": "title",

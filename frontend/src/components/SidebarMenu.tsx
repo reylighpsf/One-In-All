@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { AppLink } from "../lib/router";
+import { getToolPath } from "../routes";
 import type { ToolCategory, ToolDefinition } from "../types";
 
 const GROUPS: Array<{ key: ToolCategory; label: string }> = [
@@ -10,10 +12,9 @@ const GROUPS: Array<{ key: ToolCategory; label: string }> = [
 
 interface SidebarMenuProps {
   tools: ToolDefinition[];
-  activeToolId: string;
+  activeToolId: string | null;
   isCollapsed: boolean;
   isDrawerOpen: boolean;
-  onSelectTool: (toolId: string) => void;
   onCloseDrawer: () => void;
 }
 
@@ -22,7 +23,6 @@ export function SidebarMenu({
   activeToolId,
   isCollapsed,
   isDrawerOpen,
-  onSelectTool,
   onCloseDrawer,
 }: SidebarMenuProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +53,7 @@ export function SidebarMenu({
             <span className="brand-placeholder" aria-hidden="true">
               [LOGO]
             </span>
-            <span>[Nama Website]</span>
+            <span>ALL IN ONE</span>
           </span>
           <button
             ref={closeBtnRef}
@@ -77,19 +77,8 @@ export function SidebarMenu({
                 {items.map((tool) => {
                   const isPlanned = tool.execution === "planned";
                   const isActive = tool.id === activeToolId;
-                  return (
-                    <button
-                      key={tool.id}
-                      type="button"
-                      disabled={isPlanned}
-                      aria-disabled={isPlanned ? "true" : undefined}
-                      aria-current={isActive ? "page" : undefined}
-                      title={`${tool.initial} - ${tool.title}`}
-                      className={`menu-card${isActive ? " is-active" : ""}${isPlanned ? " is-planned" : ""}`}
-                      onClick={() => {
-                        if (!isPlanned) onSelectTool(tool.id);
-                      }}
-                    >
+                  const cardContent = (
+                    <>
                       <span
                         className={`menu-initial${tool.execution === "browser" ? " is-local" : ""}`}
                       >
@@ -99,7 +88,37 @@ export function SidebarMenu({
                         <span className="menu-card-title">{tool.title}</span>
                         <span className="menu-card-sub">{tool.subtitle}</span>
                       </span>
-                    </button>
+                    </>
+                  );
+
+                  if (isPlanned) {
+                    return (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        title={`${tool.initial} - ${tool.title}`}
+                        className="menu-card is-planned"
+                      >
+                        {cardContent}
+                      </button>
+                    );
+                  }
+
+                  return (
+                    <AppLink
+                      key={tool.id}
+                      to={getToolPath(tool.id)}
+                      aria-current={isActive ? "page" : undefined}
+                      title={`${tool.initial} - ${tool.title}`}
+                      className={`menu-card${isActive ? " is-active" : ""}`}
+                      onNavigate={() => {
+                        if (isDrawerOpen) onCloseDrawer();
+                      }}
+                    >
+                      {cardContent}
+                    </AppLink>
                   );
                 })}
               </section>

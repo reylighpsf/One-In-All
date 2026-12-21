@@ -1,20 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { AppHeader } from "./components/AppHeader";
-import { OmniboxWorkspace } from "./components/OmniboxWorkspace";
-import { PolicySection } from "./components/PolicySection";
-import { SessionHistory } from "./components/SessionHistory";
 import { SidebarMenu } from "./components/SidebarMenu";
 import { FALLBACK_TOOLS } from "./data/fallbackTools";
 import { fetchToolsCatalog } from "./lib/apiClient";
+import { navigate, usePathname } from "./lib/router";
+import { FeaturePageRouter } from "./pages";
+import { getToolPath, resolveToolIdFromPath } from "./routes";
 import type { HistoryEntry, ToolDefinition } from "./types";
 
 export function App() {
+  const pathname = usePathname();
   const [tools, setTools] = useState<ToolDefinition[]>(FALLBACK_TOOLS);
-  const [activeToolId, setActiveToolId] = useState<string>(() => {
-    const params = new URLSearchParams(window.location.search);
-    const shared = params.get("url") || params.get("text");
-    return params.get("tool") || (shared ? "ig-downloader" : "omnibox");
-  });
   const [initialSharedUrl] = useState<string>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get("url") || params.get("text") || "";
@@ -23,6 +19,16 @@ export function App() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramTool = params.get("tool");
+    const shared = params.get("url") || params.get("text");
+    if (paramTool || shared) {
+      const targetId = paramTool || "ig-downloader";
+      navigate(getToolPath(targetId), true);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -49,15 +55,16 @@ export function App() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isDrawerOpen]);
 
-  const activeTool = tools.find((t) => t.id === activeToolId) ?? tools[0];
+  const activeToolId = resolveToolIdFromPath(pathname);
+  const activeTool = activeToolId
+    ? (tools.find((t) => t.id === activeToolId) ?? tools[0])
+    : null;
 
-  function handleSelectTool(toolId: string) {
-    setActiveToolId(toolId);
-    if (isDrawerOpen) {
-      setIsDrawerOpen(false);
-      mobileMenuBtnRef.current?.focus();
-    }
-  }
+  useEffect(() => {
+    document.title = activeTool
+      ? `${activeTool.title} | ALL IN ONE`
+      : "Halaman Tidak Ditemukan | ALL IN ONE";
+  }, [activeTool]);
 
   function handleCloseDrawer() {
     setIsDrawerOpen(false);
@@ -82,33 +89,33 @@ export function App() {
       </a>
 
       <AppHeader
+        activeToolId={activeTool?.id ?? null}
         isCollapsed={isCollapsed}
         isDrawerOpen={isDrawerOpen}
         mobileMenuBtnRef={mobileMenuBtnRef}
         onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
         onToggleDrawer={() => setIsDrawerOpen((prev) => !prev)}
-        onSelectTool={handleSelectTool}
       />
 
       <div className="app-shell">
         <SidebarMenu
           tools={tools}
-          activeToolId={activeTool.id}
+          activeToolId={activeTool?.id ?? null}
           isCollapsed={isCollapsed}
           isDrawerOpen={isDrawerOpen}
-          onSelectTool={handleSelectTool}
           onCloseDrawer={handleCloseDrawer}
         />
 
         <main id="workspace-main" className="main-workspace">
           <div className="workspace-inner">
-            <OmniboxWorkspace
+            <FeaturePageRouter
               activeTool={activeTool}
+              requestedPath={pathname}
               initialSharedUrl={initialSharedUrl}
+              history={history}
+              onClearHistory={() => setHistory([])}
               onJobCompleted={handleJobCompleted}
             />
-            <SessionHistory entries={history} onClear={() => setHistory([])} />
-            <PolicySection />
           </div>
         </main>
       </div>

@@ -9,9 +9,12 @@ One-In-All/
 ├── frontend/                   # React + TypeScript + Vite (Header, Sidebar Card Inisial, Mode Gelap)
 │   ├── public/                 # manifest.webmanifest, sw.js
 │   ├── src/
-│   │   ├── components/         # AppHeader.tsx, SidebarMenu.tsx, OmniboxWorkspace.tsx, SessionHistory.tsx, PolicySection.tsx
+│   │   ├── components/         # AppHeader.tsx, SidebarMenu.tsx, SessionHistory.tsx, PolicySection.tsx, workspace/
+│   │   ├── hooks/              # useDocumentJob.ts, useMediaJob.ts
+│   │   ├── pages/              # Halaman terpisah per folder fitur: ruang-kerja/, alat-dokumen/, unduh-media/
 │   │   ├── data/               # fallbackTools.ts
-│   │   ├── lib/                # apiClient.ts
+│   │   ├── lib/                # apiClient.ts, fileHelpers.ts, router.tsx
+│   │   ├── routes.ts           # Pemetaan URL halaman per fitur (/, /alat-dokumen/*, /unduh-media/*)
 │   │   ├── styles/             # tokens.css, layout.css
 │   │   ├── App.tsx
 │   │   ├── main.tsx
