@@ -4,9 +4,9 @@ export const FALLBACK_TOOLS: ToolDefinition[] = [
   {
     id: "omnibox",
     initial: "ALL",
-    title: "Input Pintar",
-    subtitle: "Deteksi URL & File",
-    description: "Tempel tautan Instagram publik atau jatuhkan berkas PDF dan Word ke satu kotak input.",
+    title: "Dashboard Utama",
+    subtitle: "Halaman Utama",
+    description: "Ringkasan modul pengolah dokumen, pengunduh media Instagram publik, dan status sesi kerja.",
     category: "workspace",
     execution: "browser",
     formats: [".pdf", ".docx", "URL IG"],

@@ -5,13 +5,15 @@ import { FALLBACK_TOOLS } from "./data/fallbackTools";
 import { fetchToolsCatalog } from "./lib/apiClient";
 import { navigate, usePathname } from "./lib/router";
 import { FeaturePageRouter } from "./pages";
+import type { BackendStatus } from "./pages/types";
 import { getToolPath, resolveToolIdFromPath } from "./routes";
 import type { HistoryEntry, ToolDefinition } from "./types";
 
 export function App() {
   const pathname = usePathname();
   const [tools, setTools] = useState<ToolDefinition[]>(FALLBACK_TOOLS);
-  const [initialSharedUrl] = useState<string>(() => {
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>("checking");
+  const [sharedMediaUrl, setSharedMediaUrl] = useState<string>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get("url") || params.get("text") || "";
   });
@@ -34,10 +36,12 @@ export function App() {
     let active = true;
     fetchToolsCatalog()
       .then((list) => {
-        if (active && list.length > 0) setTools(list);
+        if (!active) return;
+        if (list.length > 0) setTools(list);
+        setBackendStatus("online");
       })
       .catch(() => {
-        // Use fallback catalog if backend is offline
+        if (active) setBackendStatus("offline");
       });
     return () => {
       active = false;
@@ -110,11 +114,18 @@ export function App() {
           <div className="workspace-inner">
             <FeaturePageRouter
               activeTool={activeTool}
+              tools={tools}
+              backendStatus={backendStatus}
               requestedPath={pathname}
-              initialSharedUrl={initialSharedUrl}
+              initialSharedUrl={sharedMediaUrl}
               history={history}
               onClearHistory={() => setHistory([])}
               onJobCompleted={handleJobCompleted}
+              onLaunchMediaUrl={(url) => {
+                setSharedMediaUrl(url);
+                navigate(getToolPath("ig-downloader"));
+              }}
+              onConsumeSharedUrl={() => setSharedMediaUrl("")}
             />
           </div>
         </main>

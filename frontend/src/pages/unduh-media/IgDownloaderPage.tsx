@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { MediaReadyCard, MediaUrlForm } from "../../components/workspace/MediaUrlPanel";
 import { StageFeedback } from "../../components/workspace/StageFeedback";
 import { useMediaJob } from "../../hooks/useMediaJob";
@@ -11,9 +11,20 @@ export function IgDownloaderPage({
   history,
   onClearHistory,
   onJobCompleted,
+  onConsumeSharedUrl,
 }: FeaturePageProps) {
   const [urlInput, setUrlInput] = useState(initialSharedUrl ?? "");
   const media = useMediaJob(onJobCompleted);
+
+  useEffect(() => {
+    if (initialSharedUrl && initialSharedUrl.startsWith("http")) {
+      setUrlInput(initialSharedUrl);
+      void media.inspectUrl(initialSharedUrl);
+      onConsumeSharedUrl?.();
+    }
+    // Trigger automatic inspection whenever a URL is handed off from dashboard or share target
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSharedUrl]);
 
   function handleUrlSubmit(event: FormEvent) {
     event.preventDefault();

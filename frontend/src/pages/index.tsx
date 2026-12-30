@@ -4,7 +4,7 @@ import { NotFoundPage } from "./NotFoundPage";
 import { PageShell } from "./PageShell";
 import { ALAT_DOKUMEN_PAGES } from "./alat-dokumen/routes";
 import { RUANG_KERJA_PAGES } from "./ruang-kerja/routes";
-import type { FeaturePageProps } from "./types";
+import type { BackendStatus, FeaturePageProps } from "./types";
 import { UNDUH_MEDIA_PAGES } from "./unduh-media/routes";
 
 const PAGE_REGISTRY: Record<string, ComponentType<FeaturePageProps>> = {
@@ -15,20 +15,28 @@ const PAGE_REGISTRY: Record<string, ComponentType<FeaturePageProps>> = {
 
 interface FeaturePageRouterProps {
   activeTool: ToolDefinition | null;
+  tools: ToolDefinition[];
+  backendStatus: BackendStatus;
   requestedPath: string;
   initialSharedUrl?: string;
   history: HistoryEntry[];
   onClearHistory: () => void;
   onJobCompleted: (entry: { label: string; mode: string }) => void;
+  onLaunchMediaUrl: (url: string) => void;
+  onConsumeSharedUrl: () => void;
 }
 
 export function FeaturePageRouter({
   activeTool,
+  tools,
+  backendStatus,
   requestedPath,
   initialSharedUrl,
   history,
   onClearHistory,
   onJobCompleted,
+  onLaunchMediaUrl,
+  onConsumeSharedUrl,
 }: FeaturePageRouterProps) {
   if (!activeTool) {
     return <NotFoundPage requestedPath={requestedPath} />;
@@ -54,10 +62,14 @@ export function FeaturePageRouter({
   return (
     <ActivePage
       tool={activeTool}
+      tools={tools}
+      backendStatus={backendStatus}
       initialSharedUrl={initialSharedUrl}
       history={history}
       onClearHistory={onClearHistory}
       onJobCompleted={onJobCompleted}
+      onLaunchMediaUrl={onLaunchMediaUrl}
+      onConsumeSharedUrl={onConsumeSharedUrl}
     />
   );
 }

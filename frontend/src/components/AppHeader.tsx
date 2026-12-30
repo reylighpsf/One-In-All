@@ -72,7 +72,7 @@ export function AppHeader({
             to={getToolPath("omnibox")}
             aria-current={activeToolId === "omnibox" ? "page" : undefined}
           >
-            Input Pintar (ALL)
+            Dashboard (ALL)
           </AppLink>
           <AppLink
             to={getToolPath("pdf-to-word")}

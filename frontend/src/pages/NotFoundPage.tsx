@@ -17,7 +17,7 @@ export function NotFoundPage({ requestedPath }: NotFoundPageProps) {
       </div>
       <div className="state-actions">
         <AppLink to="/" className="btn-primary">
-          Kembali ke Input Pintar
+          Kembali ke Dashboard Utama
         </AppLink>
       </div>
     </section>
