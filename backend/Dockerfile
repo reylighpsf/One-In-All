@@ -1,8 +1,9 @@
-FROM rust:1.86-slim AS builder
+FROM rust:1-slim AS builder
 WORKDIR /app
-COPY Cargo.toml ./
-COPY src ./src
-RUN cargo build --release
+COPY backend/Cargo.toml backend/Cargo.lock ./backend/
+COPY backend/src ./backend/src
+COPY supabase/migrations ./supabase/migrations
+RUN cd backend && cargo build --release
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -12,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN useradd -m -u 10001 appuser && mkdir -p /app/tmp-storage && chown -R appuser:appuser /app/tmp-storage
 WORKDIR /app
-COPY --from=builder /app/target/release/one-in-all-backend /usr/local/bin/one-in-all-backend
+COPY --from=builder /app/backend/target/release/one-in-all-backend /usr/local/bin/one-in-all-backend
 
 USER appuser
 EXPOSE 4000

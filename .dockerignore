@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.tmp
+tmp-storage
+*.log
+**/node_modules
+**/target
+frontend/dist
