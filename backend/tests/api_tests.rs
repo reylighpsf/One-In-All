@@ -17,6 +17,7 @@ async fn api_health_media_inspect_and_document_jobs() {
     let tmp_dir = std::env::temp_dir().join(format!("oneinall-rust-test-{}", uuid::Uuid::new_v4()));
     let mut cfg = BackendConfig::from_env();
     cfg.temp_storage_dir = tmp_dir.clone();
+    cfg.database_url = None;
     let app = build_router(cfg);
 
     // 1. Health endpoint
@@ -26,6 +27,10 @@ async fn api_health_media_inspect_and_document_jobs() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::OK);
+    let health_bytes = resp.into_body().collect().await.unwrap().to_bytes();
+    let health_json: serde_json::Value = serde_json::from_slice(&health_bytes).unwrap();
+    assert_eq!(health_json["database"]["provider"].as_str().unwrap(), "supabase");
+    assert_eq!(health_json["database"]["mode"].as_str().unwrap(), "memory-fallback");
 
     // 2. Media inspect valid & private
     let ok_media = app

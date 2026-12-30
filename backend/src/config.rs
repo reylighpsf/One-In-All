@@ -14,14 +14,33 @@ pub struct BackendConfig {
     pub temp_storage_dir: PathBuf,
     pub gotenberg_url: String,
     pub ytdlp_bin: String,
+    pub supabase_url: Option<String>,
+    pub supabase_service_role_key: Option<String>,
+    pub database_url: Option<String>,
+    pub supabase_run_migrations: bool,
+}
+
+fn non_empty_env(key: &str) -> Option<String> {
+    env::var(key)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
 }
 
 impl BackendConfig {
     pub fn from_env() -> Self {
+        let _ = dotenvy::dotenv();
+        let _ = dotenvy::from_filename("../.env");
+
         let max_mb = env::var("MAX_FILE_SIZE_MB")
             .ok()
             .and_then(|v| v.parse::<usize>().ok())
             .filter(|&v| v > 0);
+
+        let supabase_run_migrations = env::var("SUPABASE_RUN_MIGRATIONS")
+            .ok()
+            .map(|v| !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "no"))
+            .unwrap_or(true);
 
         Self {
             host: env::var("API_HOST")
@@ -49,6 +68,10 @@ impl BackendConfig {
             gotenberg_url: env::var("GOTENBERG_URL")
                 .unwrap_or_else(|_| "http://127.0.0.1:3001".to_string()),
             ytdlp_bin: env::var("YTDLP_BIN").unwrap_or_else(|_| "yt-dlp".to_string()),
+            supabase_url: non_empty_env("SUPABASE_URL"),
+            supabase_service_role_key: non_empty_env("SUPABASE_SERVICE_ROLE_KEY"),
+            database_url: non_empty_env("DATABASE_URL"),
+            supabase_run_migrations,
         }
     }
 }

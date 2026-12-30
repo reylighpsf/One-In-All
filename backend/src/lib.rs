@@ -1,4 +1,5 @@
 pub mod config;
+pub mod db;
 pub mod models;
 pub mod processors;
 pub mod queue;
@@ -17,6 +18,7 @@ use tower_http::cors::{Any, CorsLayer};
 
 use crate::{
     config::BackendConfig,
+    db::SupabaseDb,
     queue::JobQueue,
     rate_limit::IpRateLimiter,
     routes::AppState,
@@ -24,14 +26,24 @@ use crate::{
 };
 
 pub fn build_router(config: BackendConfig) -> Router {
+    build_router_with_db(config, None, "memory-fallback".to_string())
+}
+
+pub fn build_router_with_db(
+    config: BackendConfig,
+    db: Option<SupabaseDb>,
+    db_mode: String,
+) -> Router {
     let body_limit = ((config.max_file_bytes as f64) * 1.5) as usize;
     let state = AppState {
         limiter: Arc::new(IpRateLimiter::new(
             config.rate_limit_max_requests,
             config.rate_limit_window_secs,
         )),
-        queue: Arc::new(JobQueue::default()),
+        queue: Arc::new(JobQueue::with_db(db.clone())),
         storage: TempStorage::new(config.temp_storage_dir.clone(), config.retention_minutes),
+        db,
+        db_mode,
         config,
     };
 
