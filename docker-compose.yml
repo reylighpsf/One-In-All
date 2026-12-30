@@ -23,6 +23,10 @@ services:
       REDIS_URL: redis://redis:6379
       GOTENBERG_URL: http://gotenberg:3000
       TEMP_STORAGE_DIR: /app/tmp-storage
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      DATABASE_URL: ${DATABASE_URL:-}
+      SUPABASE_RUN_MIGRATIONS: ${SUPABASE_RUN_MIGRATIONS:-true}
     ports:
       - "4000:4000"
     depends_on:
