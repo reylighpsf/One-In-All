@@ -92,12 +92,17 @@ pub async fn purge_expired_artifacts(
     removed
 }
 
-pub fn spawn_cleanup_loop(base_dir: PathBuf, retention_minutes: u64) {
+use crate::db::SupabaseDb;
+
+pub fn spawn_cleanup_loop(base_dir: PathBuf, retention_minutes: u64, db: Option<SupabaseDb>) {
     tokio::spawn(async move {
         let mut ticker = tokio::time::interval(Duration::from_secs(60));
         loop {
             ticker.tick().await;
             let _ = purge_expired_artifacts(&base_dir, retention_minutes, SystemTime::now()).await;
+            if let Some(ref db_conn) = db {
+                let _ = db_conn.purge_expired_jobs().await;
+            }
         }
     });
 }

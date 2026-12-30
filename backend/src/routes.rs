@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use crate::{
     config::BackendConfig,
+    db::SupabaseDb,
     models::{tool_catalog, JobKind, JobRecord, ToolDefinition},
     queue::{EnqueueRequest, JobQueue},
     rate_limit::IpRateLimiter,
@@ -21,6 +22,8 @@ use crate::{
 #[derive(Clone)]
 pub struct AppState {
     pub config: BackendConfig,
+    pub db: Option<SupabaseDb>,
+    pub db_mode: String,
     pub limiter: Arc<IpRateLimiter>,
     pub queue: Arc<JobQueue>,
     pub storage: TempStorage,
@@ -79,10 +82,20 @@ fn check_rate_limit(state: &AppState, client_ip: &ClientIp) -> Option<Response> 
     None
 }
 
-pub async fn health() -> impl IntoResponse {
+pub async fn health(State(state): State<AppState>) -> impl IntoResponse {
+    let db_connected = match &state.db {
+        Some(db) => db.ping().await,
+        None => false,
+    };
+
     Json(serde_json::json!({
         "status": "ok",
-        "service": "one-in-all-backend-rust"
+        "service": "one-in-all-backend-rust",
+        "database": {
+            "provider": "supabase",
+            "mode": state.db_mode,
+            "connected": db_connected,
+        }
     }))
 }
 
@@ -91,10 +104,16 @@ pub struct ToolsResponse {
     pub tools: Vec<ToolDefinition>,
 }
 
-pub async fn list_tools() -> impl IntoResponse {
-    Json(ToolsResponse {
-        tools: tool_catalog(),
-    })
+pub async fn list_tools(State(state): State<AppState>) -> impl IntoResponse {
+    let tools = match &state.db {
+        Some(db) => match db.list_tools().await {
+            Ok(list) if !list.is_empty() => list,
+            _ => tool_catalog(),
+        },
+        None => tool_catalog(),
+    };
+
+    Json(ToolsResponse { tools })
 }
 
 #[derive(Deserialize)]
