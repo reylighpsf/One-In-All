@@ -590,26 +590,6 @@ button:disabled,
   color: var(--text-secondary);
 }
 
-.sim-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.sim-caption {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.sim-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 /* Stage States */
 .state-box {
   min-width: 0;

@@ -31,15 +31,6 @@ export function IgDownloaderPage({
     void media.inspectUrl(urlInput);
   }
 
-  function runSimulation(type: "public" | "private") {
-    const sample =
-      type === "public"
-        ? "https://www.instagram.com/reel/ContohPublik123/"
-        : "https://www.instagram.com/reel/private-account-sample/";
-    setUrlInput(sample);
-    void media.inspectUrl(sample);
-  }
-
   return (
     <PageShell tool={tool} history={history} onClearHistory={onClearHistory}>
       <section className="omnibox-card" aria-label="Halaman Pengunduh Video dan Reels Instagram">
@@ -48,18 +39,6 @@ export function IgDownloaderPage({
           onChangeUrl={setUrlInput}
           onSubmit={handleUrlSubmit}
         />
-
-        <div className="sim-bar" aria-label="Uji alur Pengunduh Instagram">
-          <span className="sim-caption">Uji alur atau panggil API Rust:</span>
-          <div className="sim-buttons">
-            <button type="button" className="btn-chip" onClick={() => runSimulation("public")}>
-              Simulasi Link Reels
-            </button>
-            <button type="button" className="btn-chip" onClick={() => runSimulation("private")}>
-              Simulasi Link Privat (Error)
-            </button>
-          </div>
-        </div>
 
         {media.mediaInfo ? (
           <MediaReadyCard

@@ -54,19 +54,6 @@ export function PdfCompressPage({
           </label>
         </div>
 
-        <div className="sim-bar" aria-label="Uji alur Kompres PDF">
-          <span className="sim-caption">Uji alur atau panggil API Rust:</span>
-          <div className="sim-buttons">
-            <button
-              type="button"
-              className="btn-chip"
-              onClick={() => doc.loadSimulatedFile("pdf")}
-            >
-              Simulasi File PDF
-            </button>
-          </div>
-        </div>
-
         {doc.readyDoc ? (
           <DocumentReadyCard
             doc={doc.readyDoc}

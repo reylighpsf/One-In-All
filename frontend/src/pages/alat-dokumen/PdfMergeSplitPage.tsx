@@ -53,14 +53,6 @@ export function PdfMergeSplitPage({
     setLocalStage({ kind: "idle" });
   }
 
-  function loadSimulatedQueue() {
-    setQueuedPdfs([
-      { id: "sim-1", name: "Bab-1-Pendahuluan.pdf", sizeLabel: "120 KB (Simulasi)" },
-      { id: "sim-2", name: "Bab-2-Lampiran.pdf", sizeLabel: "85 KB (Simulasi)" },
-    ]);
-    setLocalStage({ kind: "idle" });
-  }
-
   function removeItem(id: string) {
     setQueuedPdfs((prev) => prev.filter((item) => item.id !== id));
     setLocalStage({ kind: "idle" });
@@ -155,15 +147,6 @@ export function PdfMergeSplitPage({
           onSelectFiles={handleSelectFiles}
         />
 
-        <div className="sim-bar" aria-label="Uji alur Gabung dan Pisah PDF">
-          <span className="sim-caption">Uji alur lokal browser:</span>
-          <div className="sim-buttons">
-            <button type="button" className="btn-chip" onClick={loadSimulatedQueue}>
-              Simulasi 2 File PDF
-            </button>
-          </div>
-        </div>
-
         {queuedPdfs.length > 0 && (
           <div className="state-box state-ready">
             <p className="state-heading">Antrean Berkas Lokal ({queuedPdfs.length})</p>
@@ -207,7 +190,7 @@ export function PdfMergeSplitPage({
             <div className="state-box state-empty">
               <p className="state-heading">Belum ada berkas PDF di antrean lokal</p>
               <p className="state-desc">
-                Tambahkan berkas PDF dari komputer Anda atau muat contoh simulasi untuk menyusun gabungan atau pemisahan halaman.
+                Tambahkan berkas PDF dari komputer Anda untuk menyusun gabungan atau pemisahan halaman.
               </p>
             </div>
           )}

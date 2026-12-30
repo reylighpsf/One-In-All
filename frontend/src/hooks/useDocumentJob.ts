@@ -62,31 +62,6 @@ export function useDocumentJob({
     });
   }
 
-  function loadSimulatedFile(kind: "pdf" | "docx") {
-    if (kind === "pdf") {
-      const sampleBytes = new TextEncoder().encode("%PDF-1.7 Sample document content\n");
-      setSelectedToolId("pdf-to-word");
-      setStage({ kind: "empty" });
-      setReadyDoc({
-        fileName: "Laporan-Proyek-Contoh.pdf",
-        sizeLabel: "34 B (Simulasi)",
-        contentBase64: arrayBufferToBase64(sampleBytes.buffer),
-        detectedExt: "pdf",
-      });
-      return;
-    }
-
-    const sampleZip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
-    setSelectedToolId("word-to-pdf");
-    setStage({ kind: "empty" });
-    setReadyDoc({
-      fileName: "Draf-Proposal-Contoh.docx",
-      sizeLabel: "8 B (Simulasi)",
-      contentBase64: arrayBufferToBase64(sampleZip.buffer),
-      detectedExt: "docx",
-    });
-  }
-
   async function submitConversion(toolIdOverride?: string) {
     if (!readyDoc) return;
     const targetTool = toolIdOverride ?? selectedToolId;
@@ -133,7 +108,6 @@ export function useDocumentJob({
     stage,
     reset,
     selectFile,
-    loadSimulatedFile,
     submitConversion,
   };
 }
