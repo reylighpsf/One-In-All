@@ -1,21 +1,23 @@
 import type { RefObject } from "react";
+import { AppLink } from "../lib/router";
+import { getToolPath } from "../routes";
 
 interface AppHeaderProps {
+  activeToolId: string | null;
   isCollapsed: boolean;
   isDrawerOpen: boolean;
   mobileMenuBtnRef: RefObject<HTMLButtonElement | null>;
   onToggleCollapse: () => void;
   onToggleDrawer: () => void;
-  onSelectTool: (toolId: string) => void;
 }
 
 export function AppHeader({
+  activeToolId,
   isCollapsed,
   isDrawerOpen,
   mobileMenuBtnRef,
   onToggleCollapse,
   onToggleDrawer,
-  onSelectTool,
 }: AppHeaderProps) {
   return (
     <header className="app-header">
@@ -59,26 +61,31 @@ export function AppHeader({
           <span>Menu</span>
         </button>
 
-        <a className="brand" href="#workspace-main">
-          <span className="brand-placeholder" aria-hidden="true">
-            [LOGO]
-          </span>
-          <span className="brand-text">[Nama Website]</span>
-          <span className="brand-tag">Mode Gelap</span>
-        </a>
+        <AppLink className="brand" to="/">
+          <span className="brand-text">ALL IN ONE</span>
+        </AppLink>
       </div>
 
       <div className="header-right">
         <nav className="header-nav" aria-label="Navigasi cepat">
-          <button type="button" onClick={() => onSelectTool("omnibox")}>
-            Input Pintar (ALL)
-          </button>
-          <button type="button" onClick={() => onSelectTool("pdf-to-word")}>
+          <AppLink
+            to={getToolPath("omnibox")}
+            aria-current={activeToolId === "omnibox" ? "page" : undefined}
+          >
+            Dashboard (ALL)
+          </AppLink>
+          <AppLink
+            to={getToolPath("pdf-to-word")}
+            aria-current={activeToolId === "pdf-to-word" ? "page" : undefined}
+          >
             Dokumen (PW)
-          </button>
-          <button type="button" onClick={() => onSelectTool("ig-downloader")}>
+          </AppLink>
+          <AppLink
+            to={getToolPath("ig-downloader")}
+            aria-current={activeToolId === "ig-downloader" ? "page" : undefined}
+          >
             Unduh IG (IG)
-          </button>
+          </AppLink>
           <a href="#ketentuan">Privasi &amp; Batas</a>
         </nav>
       </div>
