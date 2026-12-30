@@ -116,10 +116,10 @@ impl SupabaseDb {
             let execution_raw: String = row.try_get("execution")?;
             let formats_json: sqlx::types::Json<Vec<String>> = row.try_get("formats")?;
 
-            let Some(category) = ToolCategory::from_str(&category_raw) else {
+            let Some(category) = ToolCategory::parse_str(&category_raw) else {
                 continue;
             };
-            let Some(execution) = ExecutionEnv::from_str(&execution_raw) else {
+            let Some(execution) = ExecutionEnv::parse_str(&execution_raw) else {
                 continue;
             };
 
@@ -237,10 +237,10 @@ impl SupabaseDb {
         let progress_raw: i16 = row.try_get("progress")?;
         let expires_raw: Option<i32> = row.try_get("expires_in_minutes")?;
 
-        let Some(kind) = JobKind::from_str(&kind_raw) else {
+        let Some(kind) = JobKind::parse_str(&kind_raw) else {
             return Ok(None);
         };
-        let Some(status) = JobStatus::from_str(&status_raw) else {
+        let Some(status) = JobStatus::parse_str(&status_raw) else {
             return Ok(None);
         };
 

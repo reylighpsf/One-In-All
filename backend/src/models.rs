@@ -9,7 +9,7 @@ pub enum ExecutionEnv {
 }
 
 impl ExecutionEnv {
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub fn parse_str(value: &str) -> Option<Self> {
         match value {
             "browser" => Some(Self::Browser),
             "worker" => Some(Self::Worker),
@@ -29,7 +29,7 @@ pub enum ToolCategory {
 }
 
 impl ToolCategory {
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub fn parse_str(value: &str) -> Option<Self> {
         match value {
             "workspace" => Some(Self::Workspace),
             "documents" => Some(Self::Documents),
@@ -68,7 +68,7 @@ impl JobKind {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub fn parse_str(value: &str) -> Option<Self> {
         match value {
             "document" => Some(Self::Document),
             "media" => Some(Self::Media),
@@ -96,7 +96,7 @@ impl JobStatus {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub fn parse_str(value: &str) -> Option<Self> {
         match value {
             "queued" => Some(Self::Queued),
             "processing" => Some(Self::Processing),
@@ -128,6 +128,7 @@ pub struct JobRecord {
     pub error_message: Option<String>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn def(
     id: &str,
     initial: &str,
